@@ -3865,20 +3865,33 @@ const LayoutSync = {
     return true;
   },
 
-  update() {
-    const page = document.querySelector(".page");
-    if (!page) return;
+  // Distance from the top of the document, summed through offsetParents so it
+  // does not depend on the current scroll position. Null when the element is
+  // hidden (display: none) or detached.
+  documentTop(el) {
+    if (!el || !el.offsetParent) return null;
+    let y = 0;
+    for (let node = el; node; node = node.offsetParent) y += node.offsetTop;
+    return y;
+  },
 
-    const offset = Math.max(
-      0,
-      Math.round(
-        page.getBoundingClientRect().top + document.scrollingElement.scrollTop,
-      ),
+  update() {
+    // Jellyfin keeps hidden pages (.page.hide, display: none) in the DOM, and
+    // the first .page is often one of them. Measuring that one with
+    // getBoundingClientRect().top + scrollTop gave the current scroll distance
+    // as the "offset", so the home rows slid up under the slideshow whenever
+    // this re-ran mid-scroll (iOS toolbar resize, lazy-loaded rows). Measure
+    // the visible page with offsetTop instead.
+    const page = document.querySelector(".page:not(.hide)");
+    const top = this.documentTop(page);
+    if (top === null) return;
+
+    let moved = this.publish(
+      "--slideshow-page-offset",
+      `${Math.max(0, Math.round(top))}px`,
     );
 
-    let moved = this.publish("--slideshow-page-offset", `${offset}px`);
-
-    const rows = document.querySelector(".homeSectionsContainer");
+    const rows = page.querySelector(".homeSectionsContainer");
     const stage = document.getElementById("slides-container");
     if (rows && stage) {
       const rowsTop = Math.round(
@@ -3930,7 +3943,8 @@ const LayoutSync = {
     this.rowsObserver = new ResizeObserver(() => this.update());
     this.rowsObserver.observe(rows);
 
-    const page = document.querySelector(".page");
+    // The page that holds the rows, not the first .page (often a hidden one).
+    const page = rows.closest(".page");
     if (page) this.rowsObserver.observe(page);
   },
 };
