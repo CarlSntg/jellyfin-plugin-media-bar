@@ -13,6 +13,59 @@
 	<a href='https://ko-fi.com/iamparadox27' target='_blank'><img height='20' style='border:0px;height:20px;' src='https://storage.ko-fi.com/cdn/kofi4.png?v=6' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
 </p>
 
+## About this fork (CarlSntg)
+
+This is a fork of [IAmParadox27/jellyfin-plugin-media-bar](https://github.com/IAmParadox27/jellyfin-plugin-media-bar).
+The fork's work lives on the `feat/admin-config-lock` branch; `main` mirrors upstream.
+It tracks upstream (currently synced with upstream 3.0.2.0 / MakD frontend v6.1.3) and adds the following.
+
+### What this fork changes from upstream
+
+**Admin-enforced settings (3.0.1.0)**
+- Every option in the media bar's per-user settings (gear) panel can now be set from
+  Dashboard > Plugins > Media Bar > Web Config Settings: layout (marquee / plate / classic),
+  libraries, pause on hover, trailers on phones, trailer volume, trailer libraries,
+  resume order, and respect data saver.
+- New **Enforce these settings for all users** option: locks every panel option to the
+  admin values, ignores users' saved overrides, and shows the options as disabled in the panel.
+- New **Hide the user settings button** option.
+- The admin config is rendered into the page as `window.MediaBarConfig` and applied before
+  the frontend initialises. Upstream applied part of it afterwards, so users' local
+  overrides won.
+- Max Movies / Max TV Shows are shown again, and Max TV Shows is mapped to the key the
+  frontend actually reads (upstream mapped it to a non-existent key, so it never applied).
+- Sync Page Backdrop is now shown on the config page (upstream saved it but didn't show it).
+
+**Fixes**
+- **3.0.1.1:** the plugin config page initialises again (tabs were unresponsive and values
+  didn't load). A Version String equal to the installed plugin version now uses the embedded
+  frontend. Upstream treated it as a git tag on the CDN, which 404s on a fork and removes
+  the media bar.
+- **3.0.2.1:** the home rows no longer slide up under the slideshow while scrolling on mobile.
+  `LayoutSync` measured the first `.page` in the DOM, often a hidden one, so the scroll
+  distance leaked into the rows' offset whenever it re-ran mid-scroll (iOS toolbar collapse,
+  lazy-loaded rows). It now measures the visible page with `offsetTop`.
+
+**Extras**
+- `custom-css/elegantfin-jf12-modern-no-mediabar.css`: a copy of the ElegantFin jf12
+  "Modern" theme with its Media Bar section removed, because those rules fight the plugin's
+  own portrait layout on phones. `@import` it from Custom CSS in place of the upstream build.
+
+### Installing the fork
+
+Requires Jellyfin 12.4.x and File Transformation 3.x. Add this plugin repository in
+Dashboard > Plugins > Repositories:
+
+```
+https://raw.githubusercontent.com/CarlSntg/jellyfin-plugin-media-bar/manifest/manifest.json
+```
+
+Then install **Media Bar** 3.0.2.1 from the catalogue and restart Jellyfin. For the full
+steps (manual install, keeping the embedded frontend, clearing caches, checking it works),
+see [docs/server-setup.md](docs/server-setup.md).
+
+The original upstream README follows.
+
 ## Reporting Issues
 
 If you face issues relating to the visuals or behaviour of buttons added by the Media Bar please report them on MakD's repo (the one this is forked from). This plugin pulls the content from their repo directly and is only in control of adding it without the need for modifying your JF install files.
